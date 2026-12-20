@@ -20,7 +20,6 @@ using System.IO.Hashing;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace AuroraLib.Pixel.Formats.Dolphin.GXFormat
 {

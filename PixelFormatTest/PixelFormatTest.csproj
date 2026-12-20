@@ -8,10 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AuroraLib.Pixel.BitmapExtension" Version="1.5.2" />
-    <PackageReference Include="AuroraLib.Pixel.ImageSharpExtension" Version="1.5.2" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.9.0" />
-    <PackageReference Include="MSTest" Version="4.3.3" />
+    <PackageReference Include="AuroraLib.Pixel.BitmapExtension" Version="1.5.4" />
+    <PackageReference Include="AuroraLib.Pixel.ImageSharpExtension" Version="1.5.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="MSTest" Version="4.5.3" />
   </ItemGroup>
 
   <ItemGroup>
