@@ -2,6 +2,7 @@
 using AuroraLib.Pixel.Formats.Dolphin.BlockProcessor;
 using AuroraLib.Pixel.Formats.Dolphin.Nintendo;
 using AuroraLib.Pixel.Formats.Dolphin.PixelFormats;
+using AuroraLib.Pixel.Formats.Dolphin.Sega;
 using AuroraLib.Pixel.PixelFormats;
 using AuroraLib.Pixel.Texture;
 
@@ -16,6 +17,7 @@ namespace PixelFormatTest
             yield return new object[] { new TPL() };
             yield return new object[] { new BTI() };
             yield return new object[] { new TXE() };
+            yield return new object[] { new AvTpl() };
         }
 
 
