@@ -1,6 +1,6 @@
 ﻿using AuroraLib.Pixel.Formats;
-using AuroraLib.Pixel.Formats.Dolphin;
 using AuroraLib.Pixel.Formats.Dolphin.BlockProcessor;
+using AuroraLib.Pixel.Formats.Dolphin.Nintendo;
 using AuroraLib.Pixel.Formats.Dolphin.PixelFormats;
 using AuroraLib.Pixel.PixelFormats;
 using AuroraLib.Pixel.Texture;
@@ -113,7 +113,7 @@ namespace PixelFormatTest
         [DynamicData(nameof(GetGXFormats), DynamicDataSourceType.Method)]
         public void Texture_CMPR(IImageEncoder format)
         {
-            using var image = new FlatTexture<RGBA<byte>>(TestImage.Create(new GxCMPRBlock()),2);
+            using var image = new FlatTexture<RGBA<byte>>(TestImage.Create(new GxCMPRBlock()), 2);
             TestImage.TestFormat(format, image);
         }
     }

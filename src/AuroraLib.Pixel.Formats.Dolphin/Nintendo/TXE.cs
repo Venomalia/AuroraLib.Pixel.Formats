@@ -7,7 +7,7 @@ using System;
 using System.Buffers.Binary;
 using System.IO;
 
-namespace AuroraLib.Pixel.Formats.Dolphin
+namespace AuroraLib.Pixel.Formats.Dolphin.Nintendo
 {
     /// <summary>
     /// Dolphin TXE is a very rare and simple image format only found and used in Pikmin.

@@ -8,7 +8,7 @@ using System;
 using System.Buffers.Binary;
 using System.IO;
 
-namespace AuroraLib.Pixel.Formats.Dolphin
+namespace AuroraLib.Pixel.Formats.Dolphin.Nintendo
 {
     /// <summary>
     /// Nintendo Binary Texture Image

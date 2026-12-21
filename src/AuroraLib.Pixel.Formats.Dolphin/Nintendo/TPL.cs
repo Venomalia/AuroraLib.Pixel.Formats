@@ -6,19 +6,18 @@ using AuroraLib.Pixel.Image;
 using AuroraLib.Pixel.Metadata;
 using System;
 using System.Buffers;
-using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace AuroraLib.Pixel.Formats.Dolphin
+namespace AuroraLib.Pixel.Formats.Dolphin.Nintendo
 {
     /// <summary>
     /// Nintendo Texture Palette Library
     /// </summary>
-    public class TPL : IImageContainerFormat
+    public partial class TPL : IImageContainerFormat
     {
         private static readonly Identifier32 Identifier = new Identifier32(0x00, 0x20, 0xAF, 0x30);
 
@@ -166,87 +165,6 @@ namespace AuroraLib.Pixel.Formats.Dolphin
             finally
             {
                 ArrayPool<byte>.Shared.Return(buffer);
-            }
-        }
-
-        protected struct ImageOffsetEntry
-        {
-            private uint _imageHeaderOffset;
-            private uint _paletteHeaderOffset;
-            public uint ImageHeaderOffset { readonly get => BinaryPrimitives.ReverseEndianness(_imageHeaderOffset); set => _imageHeaderOffset = BinaryPrimitives.ReverseEndianness(value); }
-            public uint PaletteHeaderOffset { readonly get => BinaryPrimitives.ReverseEndianness(_paletteHeaderOffset); set => _paletteHeaderOffset = BinaryPrimitives.ReverseEndianness(value); }
-        }
-
-        protected struct ImageHeader
-        {
-            private ushort _height;
-            private ushort _width;
-            private uint _format;
-            private uint _offset;
-            private uint _wrapS;
-            private uint _wrapT;
-            private uint _minFilter;
-            private uint _maxFilter;
-            private uint _LODBias;
-            public byte EdgeLOD;
-            public byte MinLOD;
-            public byte MaxLOD;
-            public byte Unpacked;
-
-            public ImageHeader(GXTexInfo texInfo, SamplingInfos? samplingInfos, uint offset) : this()
-            {
-                Width = texInfo.Width;
-                Height = texInfo.Height;
-                Format = texInfo.Format;
-                MaxLOD = texInfo.MipMapCount;
-                Offset = offset;
-                if (samplingInfos != null)
-                {
-                    WrapS = samplingInfos.WrapS;
-                    WrapT = samplingInfos.WrapT;
-                    MinFilter = samplingInfos.MinFilter;
-                    MagFilter = samplingInfos.MagFilter;
-                    LODBias = samplingInfos.LODBias;
-                    MinLOD = (byte)samplingInfos.MinLOD;
-                }
-                if (WrapS > TextureWrapMode.MirroredRepeat)
-                    WrapS = TextureWrapMode.ClampToEdge;
-
-                if (WrapT > TextureWrapMode.MirroredRepeat)
-                    WrapT = TextureWrapMode.ClampToEdge;
-
-                if (MagFilter > TextureFilter.Linear)
-                    MagFilter = TextureFilter.Linear;
-            }
-
-            public ushort Width { readonly get => BinaryPrimitives.ReverseEndianness(_width); set => _width = BinaryPrimitives.ReverseEndianness(value); }
-            public ushort Height { readonly get => BinaryPrimitives.ReverseEndianness(_height); set => _height = BinaryPrimitives.ReverseEndianness(value); }
-            public GXImageFormat Format { readonly get => (GXImageFormat)BinaryPrimitives.ReverseEndianness(_format); set => _format = BinaryPrimitives.ReverseEndianness((uint)value); }
-            public uint Offset { readonly get => BinaryPrimitives.ReverseEndianness(_offset); set => _offset = BinaryPrimitives.ReverseEndianness(value); }
-            public TextureWrapMode WrapS { readonly get => (TextureWrapMode)BinaryPrimitives.ReverseEndianness(_wrapS); set => _wrapS = BinaryPrimitives.ReverseEndianness((uint)value); }
-            public TextureWrapMode WrapT { readonly get => (TextureWrapMode)BinaryPrimitives.ReverseEndianness(_wrapT); set => _wrapT = BinaryPrimitives.ReverseEndianness((uint)value); }
-            public TextureFilter MinFilter { readonly get => (TextureFilter)BinaryPrimitives.ReverseEndianness(_minFilter); set => _minFilter = BinaryPrimitives.ReverseEndianness((uint)value); }
-            public TextureFilter MagFilter { readonly get => (TextureFilter)BinaryPrimitives.ReverseEndianness(_maxFilter); set => _maxFilter = BinaryPrimitives.ReverseEndianness((uint)value); }
-            public float LODBias { readonly get => (float)BinaryPrimitives.ReverseEndianness(_LODBias); set => _LODBias = BinaryPrimitives.ReverseEndianness((uint)value); }
-        }
-
-        private struct PaletteHeader
-        {
-            private ushort _count;
-            public byte Unpacked;
-            public byte Pad;
-            private uint _format;
-            private uint _offset;
-
-            public ushort Count { readonly get => BinaryPrimitives.ReverseEndianness(_count); set => _count = BinaryPrimitives.ReverseEndianness(value); }
-            public GXPaletteFormat Format { readonly get => (GXPaletteFormat)BinaryPrimitives.ReverseEndianness(_format); set => _format = BinaryPrimitives.ReverseEndianness((uint)value); }
-            public uint Offset { readonly get => BinaryPrimitives.ReverseEndianness(_offset); set => _offset = BinaryPrimitives.ReverseEndianness(value); }
-
-            public PaletteHeader(ushort count, GXPaletteFormat format, uint paletteDataAddress) : this()
-            {
-                Count = count;
-                Format = format;
-                Offset = paletteDataAddress;
             }
         }
     }
