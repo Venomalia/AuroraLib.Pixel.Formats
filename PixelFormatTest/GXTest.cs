@@ -18,6 +18,7 @@ namespace PixelFormatTest
             yield return new object[] { new BTI() };
             yield return new object[] { new TXE() };
             yield return new object[] { new AvTpl() };
+            yield return new object[] { new GVR() };
         }
 
 
