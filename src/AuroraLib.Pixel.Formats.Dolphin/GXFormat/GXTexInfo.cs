@@ -185,17 +185,58 @@ namespace AuroraLib.Pixel.Formats.Dolphin.GXFormat
         }
 
         /// <summary>
-        /// Encodes and writes a GX texture to the specified stream.
+        /// Encodes and writes the <paramref name="source"/> image as GX texture data to the <paramref name="destination"/> stream.
         /// </summary>
         /// <param name="destination">The stream to write to.</param>
         /// <param name="source">The image to encode.</param>
-        /// <param name="palette">The generated palette data, or <see langword="null"/> if the texture does not use a palette.</param>
-        public void WriteTexture(Stream destination, IReadOnlyImage source, out byte[]? palette)
+        /// <param name="paletteBuffer">The generated palette data, or <see langword="null"/> if the texture does not use a palette.</param>
+        public void WriteTexture(Stream destination, IReadOnlyImage source, out byte[]? paletteBuffer)
+        {
+            paletteBuffer = null;
+            if (IsPaletteFormat)
+            {
+                paletteBuffer = new byte[PaletteCount * 2];
+            }
+            WriteTexture(destination, source, paletteBuffer);
+        }
+
+        /// <summary>
+        /// Encodes and writes the <paramref name="source"/> image as GX texture data to the <paramref name="destination"/> stream,
+        /// and embedded color palette immediately before the pixel data when using a paletted format.
+        /// </summary>
+        /// <param name="destination">The writable stream to receive the encoded palette and texture data.</param>
+        /// <param name="source">The source image to encode.</param>
+        public void WriteTexture(Stream destination, IReadOnlyImage source)
+        {
+            if (!IsPaletteFormat)
+            {
+                WriteTexture(destination, source, default);
+                return;
+            }
+
+            Span<byte> buffer = stackalloc byte[PaletteCount * 2];
+
+            long pos = destination.Position;
+            destination.Write(buffer);
+            WriteTexture(destination, source, buffer);
+
+            long endPos = destination.Position;
+            destination.Position = pos;
+            destination.Write(buffer);
+            destination.Position = endPos;
+        }
+
+        /// <summary>
+        /// Encodes and writes the <paramref name="source"/> image as GX texture data to the <paramref name="destination"/> stream.
+        /// </summary>
+        /// <param name="destination">The stream to write to.</param>
+        /// <param name="source">The image to encode.</param>
+        /// <param name="paletteBuffer"></param>
+        public void WriteTexture(Stream destination, IReadOnlyImage source, Span<byte> paletteBuffer)
         {
             if (source.Width != Width || source.Height != Height)
                 throw new ArgumentException();
 
-            palette = null;
             switch (Format)
             {
                 case GXImageFormat.I4:
@@ -220,13 +261,13 @@ namespace AuroraLib.Pixel.Formats.Dolphin.GXFormat
                     WriteTexture(destination, source, new GxRGBA32Block(), MipMapCount);
                     break;
                 case GXImageFormat.C4:
-                    palette = WritePaletteTexture(destination, source, new GxI4Block());
+                    WritePaletteTexture(destination, source, new GxI4Block(), paletteBuffer);
                     break;
                 case GXImageFormat.C8:
-                    palette = WritePaletteTexture(destination, source, new GxI8Block());
+                    WritePaletteTexture(destination, source, new GxI8Block(), paletteBuffer);
                     break;
                 case GXImageFormat.C14X2:
-                    palette = WritePaletteTexture(destination, source, new GxI14Block());
+                    WritePaletteTexture(destination, source, new GxI14Block(), paletteBuffer);
                     break;
                 case GXImageFormat.CMPR:
                     WriteTexture(destination, source, new GxCMPRBlock(), MipMapCount);
@@ -235,18 +276,27 @@ namespace AuroraLib.Pixel.Formats.Dolphin.GXFormat
                     throw new NotSupportedException();
             }
 
-            byte[] WritePaletteTexture<TIndex>(Stream destination, IReadOnlyImage source, IBlockProcessor<TIndex> format)
+            void WritePaletteTexture<TIndex>(Stream destination, IReadOnlyImage source, IBlockProcessor<TIndex> format, Span<byte> paletteOutBuffer)
                 where TIndex : unmanaged, IIndexColor, IColor<TIndex>
-                => PaletteFormat switch
+            {
+                switch (PaletteFormat)
                 {
-                    GXPaletteFormat.IA8 => WriteTexture<IA<byte>, TIndex>(destination, source, format, MipMapCount, PaletteCount),
-                    GXPaletteFormat.RGB565 => WriteTexture<RGB565, TIndex>(destination, source, format, MipMapCount, PaletteCount),
-                    GXPaletteFormat.RGB5A3 => WriteTexture<RGB5A3, TIndex>(destination, source, format, MipMapCount, PaletteCount),
-                    _ => throw new NotSupportedException(),
-                };
+                    case GXPaletteFormat.IA8:
+                        WriteTexture<IA<byte>, TIndex>(destination, source, format, MipMapCount, paletteOutBuffer);
+                        break;
+                    case GXPaletteFormat.RGB565:
+                        WriteTexture<RGB565, TIndex>(destination, source, format, MipMapCount, paletteOutBuffer);
+                        break;
+                    case GXPaletteFormat.RGB5A3:
+                        WriteTexture<RGB5A3, TIndex>(destination, source, format, MipMapCount, paletteOutBuffer);
+                        break;
+                    default:
+                        throw new NotSupportedException();
+                }
+            }
         }
 
-        private static byte[] WriteTexture<TColor, TIndex>(Stream destination, IReadOnlyImage source, IBlockProcessor<TIndex> format, int mipMapCount, int paletteCount) where TIndex : unmanaged, IIndexColor, IColor<TIndex> where TColor : unmanaged, IColor<TColor>
+        private static void WriteTexture<TColor, TIndex>(Stream destination, IReadOnlyImage source, IBlockProcessor<TIndex> format, int mipMapCount, Span<byte> paletteOutBuffer) where TIndex : unmanaged, IIndexColor, IColor<TIndex> where TColor : unmanaged, IColor<TColor>
         {
             if (Unsafe.SizeOf<TColor>() != sizeof(ushort))
                 throw new InvalidOperationException("GX palette colors must be 16-bit.");
@@ -254,10 +304,9 @@ namespace AuroraLib.Pixel.Formats.Dolphin.GXFormat
             int processed = 0;
             FlatTexture<TColor>? texture = source as FlatTexture<TColor>;
             IReadOnlyImage last = texture != null ? texture.Levels[0] : source;
-            byte[] rawPalette = new byte[paletteCount * 2];
-            Span<TColor> palette = MemoryMarshal.Cast<byte, TColor>(rawPalette.AsSpan());
+            Span<TColor> palette = MemoryMarshal.Cast<byte, TColor>(paletteOutBuffer);
 
-            if (last is PaletteImage<TIndex, TColor> paletteImage && paletteImage.GetBuffer() is BlockImage<TIndex> blockImage && blockImage.BlockFormat.GetType() == format.GetType() && paletteImage.Palette.Length <= paletteCount)
+            if (last is PaletteImage<TIndex, TColor> paletteImage && paletteImage.GetBuffer() is BlockImage<TIndex> blockImage && blockImage.BlockFormat.GetType() == format.GetType() && paletteImage.Palette.Length <= palette.Length)
             {
                 paletteImage.Palette.Span.CopyTo(palette);
 
@@ -286,14 +335,13 @@ namespace AuroraLib.Pixel.Formats.Dolphin.GXFormat
                 int height = source.Height >> i;
 
                 IColorQuantizer<TColor>? quantizer = i != 0 ? new NearestPaletteColorPicker<TColor>() : null;
-                using var convertet = new PaletteImage<TIndex, TColor>(new BlockImage<TIndex>(format, width, height), palette, quantizer);
-
-                convertet.ResizeFrom(last, Resamplers.Box);
+                using var convertet = new PaletteImage<TIndex, TColor>(new BlockImage<TIndex>(format, width, height), palette.Length, quantizer);
+                convertet.CopyFrom(last);
                 destination.Write(((IBlockImage)convertet.GetBuffer()).Raw);
+                convertet.Palette.Span.CopyTo(palette);
             }
 
-            ReverseEndianness_Ushort(rawPalette, rawPalette);
-            return rawPalette;
+            ReverseEndianness_Ushort(paletteOutBuffer, paletteOutBuffer);
         }
 
         private static void WriteTexture<TColor>(Stream destination, IReadOnlyImage source, IBlockProcessor<TColor> format, int mipMapCount) where TColor : unmanaged, IColor<TColor>
