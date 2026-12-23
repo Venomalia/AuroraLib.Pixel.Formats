@@ -43,7 +43,8 @@ namespace AuroraPixel.ImageFormats
         {
             if (stream.Length - stream.Position < 0x10)
                 return false;
-            var fileHeader = stream.Read<FileHeader>();
+
+            var fileHeader = stream.Peek<FileHeader>();
             return Enum.IsDefined(typeof(Signatures), fileHeader.Signature) && stream.Length >= fileHeader.FileSize;
         }
 

@@ -46,14 +46,14 @@ namespace PixelFormatTest
         public void Palette_RGB24()
         {
             using var image = TestImage.CreatePalette<I<byte>, RGB<byte>>();
-            TestImage.TestFormat(new PNG(), image);
+            TestImage.TestFormat(new BMP(), image);
         }
 
         [TestMethod]
         public void Palette_RGBA32()
         {
             using var image = TestImage.CreatePalette<I<byte>, RGBA<byte>>();
-            TestImage.TestFormat(new PNG(), image);
+            TestImage.TestFormat(new BMP(), image);
         }
 
     }

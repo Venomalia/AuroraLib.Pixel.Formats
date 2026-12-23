@@ -1,4 +1,5 @@
-﻿using AuroraLib.Pixel;
+﻿using AuroraLib.Core.Format;
+using AuroraLib.Pixel;
 using AuroraLib.Pixel.BlockProcessor;
 using AuroraLib.Pixel.Formats;
 using AuroraLib.Pixel.Image;
@@ -70,6 +71,13 @@ namespace PixelFormatTest
             using var buffer = new MemoryStream();
             encoder.WriteImage(expected, buffer);
             buffer.Position = 0;
+
+            if (encoder is IFormatInfoProvider format)
+            {
+                Assert.IsTrue(format.IsMatch(buffer,"test" + format.Info.FileExtensions.First()));
+                Assert.AreEqual(0, buffer.Position);
+            }
+
             if (encoder is IImageDecoder decoder)
             {
                 using var newImage = decoder.ReadImage(buffer);

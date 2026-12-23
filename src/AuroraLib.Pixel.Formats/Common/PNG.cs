@@ -48,14 +48,14 @@ namespace AuroraLib.Pixel.Formats.Common
 
         /// <inheritdoc cref="IsMatch(Stream, ReadOnlySpan{char})"/>
         public static bool IsMatchStatic(Stream stream, ReadOnlySpan<char> fileNameAndExtension = default)
-            => stream.Length == 0x10 && stream.Peek(s => s.Match(_Identifier) && s.ReadUInt32(Endian.Big) == 0xD);
+            => stream.Length > 0x10 && stream.Peek(s => s.Match(_Identifier) && s.ReadUInt32BigEndian() == 0xD);
 
         #region ReadImage (Decode)
         /// <inheritdoc/>
         public IImage ReadImage(Stream source)
         {
             source.MatchThrow(_Identifier);
-            uint chunkSize = source.ReadUInt32(Endian.Big);
+            uint chunkSize = source.ReadUInt32BigEndian();
             ChunkTypes chunk = (ChunkTypes)source.ReadUInt32();
 
             if (chunk != ChunkTypes.Header)
@@ -65,7 +65,7 @@ namespace AuroraLib.Pixel.Formats.Common
 
             IHeaderChunk header = source.Read<IHeaderChunk>();
             header.Validate();
-            _ = source.ReadUInt32(Endian.Big); // CRC32
+            _ = source.ReadUInt32BigEndian(); // CRC32
 
             using ConcatStream imageData = new ConcatStream();
             Span<RGB24> palette = Span<RGB24>.Empty;
@@ -74,7 +74,7 @@ namespace AuroraLib.Pixel.Formats.Common
 
             while (true)
             {
-                chunkSize = source.ReadUInt32(Endian.Big);
+                chunkSize = source.ReadUInt32BigEndian();
                 chunk = (ChunkTypes)source.ReadUInt32();
                 long chunkStart = source.Position;
                 switch (chunk)
