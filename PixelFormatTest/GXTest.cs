@@ -22,6 +22,12 @@ namespace PixelFormatTest
             yield return new object[] { new GVM() };
         }
 
+        [TestMethod]
+        public void Nintendo_BNR()
+        {
+            using var image = TestImage.Create(new GxRGB5A3Block(), 96, 32);
+            TestImage.TestFormat(new BNR(), image);
+        }
 
         [TestMethod]
         [DynamicData(nameof(GetGXFormats), DynamicDataSourceType.Method)]
