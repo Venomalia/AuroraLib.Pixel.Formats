@@ -1,5 +1,4 @@
-﻿using AuroraLib.Core;
-using AuroraLib.Core.Format;
+﻿using AuroraLib.Core.Format;
 using AuroraLib.Core.IO;
 using AuroraLib.Pixel.Formats.Dolphin.GXFormat;
 using AuroraLib.Pixel.Image;
@@ -86,7 +85,7 @@ namespace AuroraLib.Pixel.Formats.Dolphin.Nintendo
             uint paletteOffset = gxInfo.IsPaletteFormat ? (uint)(0x20 + gxInfo.CalculatedDataSize()) : 0u;
 
             WriteHeader(destination, gxInfo, source.Metadata?.SamplingInfos, 0x20u, paletteOffset);
-           
+
             gxInfo.WriteTexture(destination, source, out byte[]? palette);
             if (palette != null)
                 destination.Write(palette, 0, palette.Length);
@@ -111,18 +110,21 @@ namespace AuroraLib.Pixel.Formats.Dolphin.Nintendo
             destination.WriteByte(enableMips ? (byte)1 : (byte)0);
             destination.WriteByte(samplingInfos.MaxAnisotropy > 1 ? (byte)1 : (byte)0); // EdgeLod.
             destination.WriteByte(0); // BiasClamp virtually never used?
-            destination.WriteByte((byte)(samplingInfos.MaxAnisotropy / 2).Clamp(0, 2));
+            destination.WriteByte((byte)Clamp(samplingInfos.MaxAnisotropy / 2, 0, 2));
 
-            destination.WriteByte(((byte)samplingInfos.MagFilter).Clamp((byte)0, (byte)1));
+            destination.WriteByte(Clamp((byte)samplingInfos.MagFilter, (byte)0, (byte)1));
             destination.WriteByte((byte)(samplingInfos.MaxAnisotropy > 1 ? TextureFilter.LinearMipmapLinear : samplingInfos.MinFilter));
-            destination.WriteByte((byte)(samplingInfos.MinLOD.Clamp(0, 10) * 8f));
-            destination.WriteByte((byte)(samplingInfos.MaxLOD.Clamp(0, 10) * 8f));
+            destination.WriteByte((byte)(Clamp(samplingInfos.MinLOD, 0, 10) * 8f));
+            destination.WriteByte((byte)(Clamp(samplingInfos.MaxLOD, 0, 10) * 8f));
 
             destination.WriteByte((byte)(texInfo.MipMapCount + 1));
             destination.WriteByte(0); // Padding
 
-            destination.Write((short)BinaryPrimitives.ReverseEndianness((short)(samplingInfos.LODBias.Clamp(-4, 4) * 100f)));
+            destination.Write((short)BinaryPrimitives.ReverseEndianness((short)(Clamp(samplingInfos.LODBias, -4, 4) * 100f)));
             destination.Write((uint)BinaryPrimitives.ReverseEndianness(imageOffset));
         }
+
+        private static byte Clamp(byte value, byte min, byte max) => Math.Min(Math.Max(value, min), max);
+        private static float Clamp(float value, float min, float max) => Math.Min(Math.Max(value, min), max);
     }
 }

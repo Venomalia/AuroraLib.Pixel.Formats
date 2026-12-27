@@ -1,4 +1,5 @@
-﻿using AuroraLib.Pixel;
+﻿using AuroraLib.Core.IO;
+using AuroraLib.Pixel;
 using AuroraLib.Pixel.Formats.Common.Structs;
 using System;
 using System.Buffers.Binary;
@@ -190,10 +191,10 @@ namespace AuroraPixel.ImageFormats
 
 #if NET6_0_OR_GREATER
                 Span<byte> data = stackalloc byte[(int)HeaderSize-4];
-                stream.Read(data);
+                stream.ReadExactly(data);
 #else
                 byte[] dataArray = new byte[(int)HeaderSize-4];
-                stream.Read(dataArray, 0, dataArray.Length);
+                stream.ReadExactly(dataArray, 0, dataArray.Length);
                 Span<byte> data = dataArray;
 #endif
 

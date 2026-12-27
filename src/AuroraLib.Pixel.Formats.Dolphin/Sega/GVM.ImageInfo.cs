@@ -1,5 +1,4 @@
 ﻿using AuroraLib.Core.IO;
-using AuroraLib.Core.Text;
 using AuroraLib.Pixel.Formats.Dolphin.GXFormat;
 using AuroraLib.Pixel.Image;
 using System;

@@ -36,9 +36,9 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="AuroraLib.Core" Version="1.7.2" />
+    <PackageReference Include="AuroraLib.Core" Version="1.8.1" />
     <PackageReference Include="AuroraLib.Core.Format" Version="1.0.4" />
-    <PackageReference Include="AuroraLib.Pixel" Version="1.5.4" />
+    <PackageReference Include="AuroraLib.Pixel" Version="1.5.5" />
     <PackageReference Include="System.IO.Hashing" Version="11.0.1" />
   </ItemGroup>
   <ItemGroup>

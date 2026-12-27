@@ -247,10 +247,10 @@ namespace AuroraPixel.ImageFormats
             stream.Position = fileHeader.Offset - paletteSize;
 #if NET6_0_OR_GREATER
             Span<byte> palette = stackalloc byte[paletteSize];
-            stream.Read(palette);
+            stream.ReadExactly(palette);
 #else
             byte[] palette = new byte[paletteSize];
-            stream.Read(palette, 0, paletteSize);
+            stream.ReadExactly(palette, 0, paletteSize);
 #endif
             if (bytesPerColor == 3)
                 return ReadPaletteImage<BGR24>(stream, infoHeader, MemoryMarshal.Cast<byte, BGR24>(palette));

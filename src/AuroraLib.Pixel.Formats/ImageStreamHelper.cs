@@ -100,22 +100,8 @@ namespace AuroraLib.Pixel.Formats
         }
 
         private static int GetMaxMipmaps(int width, int height)
-#if NET6_0_OR_GREATER
             => BitOperations.Log2((uint)Math.Min(width, height));
-#else
-        {
-            int mipmaps = 0;
 
-            while (width > 1 && height > 1)
-            {
-                width >>= 1;
-                height >>= 1;
-                mipmaps++;
-            }
-
-            return mipmaps;
-        }
-#endif
         /// <summary>
         /// Reads an image from the specified stream.
         /// </summary>
