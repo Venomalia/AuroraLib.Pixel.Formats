@@ -479,7 +479,7 @@ namespace AuroraLib.Pixel.Formats.Common
                 destination.Write(dXT10);
             }
 
- 
+
             if (source is Cubemap<TColor> cubemap)
             {
                 ImageStreamHelper.WriteTexture(destination, cubemap.PositiveX);
@@ -491,7 +491,7 @@ namespace AuroraLib.Pixel.Formats.Common
             }
             else if (source is VolumeTexture<TColor> volume)
             {
-                for (int i = 0; i < mipMapCount+1; i++)
+                for (int i = 0; i < mipMapCount + 1; i++)
                 {
                     for (int d = 0; d < depth; d++)
                     {

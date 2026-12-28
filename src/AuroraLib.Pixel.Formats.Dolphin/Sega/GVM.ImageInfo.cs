@@ -1,4 +1,5 @@
-﻿using AuroraLib.Core.IO;
+﻿using AuroraLib.Core;
+using AuroraLib.Core.IO;
 using AuroraLib.Pixel.Formats.Dolphin.GXFormat;
 using AuroraLib.Pixel.Image;
 using System;
@@ -6,7 +7,6 @@ using System.Buffers.Binary;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace AuroraLib.Pixel.Formats.Dolphin.Sega
 {

@@ -1,6 +1,4 @@
-﻿using AuroraLib.Core.Format;
-
-namespace AuroraLib.Pixel.Formats
+﻿namespace AuroraLib.Pixel.Formats
 {
     /// <summary>
     /// Represents an image format that supports encoding and decoding.

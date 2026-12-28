@@ -86,7 +86,7 @@ namespace AuroraLib.Pixel.Formats.Dolphin.Nintendo
         public void WriteImage<TColor>(IReadOnlyImage<TColor> source, Stream destination) where TColor : unmanaged, IColor<TColor>
         {
             destination.Write(Version);
-            destination.Write(stackalloc byte[0x1C]);
+            destination.WritePadding(0x1C);
 
             if (source.Width == ImageWidth && source.Height == ImageHeight && source is IBlockImage b && b.BlockFormat is GxRGB5A3Block)
             {

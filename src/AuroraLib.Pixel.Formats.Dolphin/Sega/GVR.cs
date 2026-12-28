@@ -4,9 +4,7 @@ using AuroraLib.Core.IO;
 using AuroraLib.Pixel.BlockProcessor;
 using AuroraLib.Pixel.Formats.Dolphin.GXFormat;
 using AuroraLib.Pixel.Image;
-using AuroraLib.Pixel.Metadata;
 using System;
-using System.Globalization;
 using System.IO;
 
 namespace AuroraLib.Pixel.Formats.Dolphin.Sega

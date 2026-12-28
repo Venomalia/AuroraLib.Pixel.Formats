@@ -190,10 +190,10 @@ namespace AuroraPixel.ImageFormats
                     throw new ArgumentException($"Invalid BMP.InfoHeader Size {HeaderSize}.");
 
 #if NET6_0_OR_GREATER
-                Span<byte> data = stackalloc byte[(int)HeaderSize-4];
+                Span<byte> data = stackalloc byte[(int)HeaderSize - 4];
                 stream.ReadExactly(data);
 #else
-                byte[] dataArray = new byte[(int)HeaderSize-4];
+                byte[] dataArray = new byte[(int)HeaderSize - 4];
                 stream.ReadExactly(dataArray, 0, dataArray.Length);
                 Span<byte> data = dataArray;
 #endif

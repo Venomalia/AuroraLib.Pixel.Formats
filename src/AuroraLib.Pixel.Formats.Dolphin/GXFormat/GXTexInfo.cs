@@ -336,7 +336,7 @@ namespace AuroraLib.Pixel.Formats.Dolphin.GXFormat
 
                 IColorQuantizer<TColor>? quantizer = i != 0 ? new NearestPaletteColorPicker<TColor>() : null;
                 using var convertet = new PaletteImage<TIndex, TColor>(new BlockImage<TIndex>(format, width, height), palette.Length, quantizer);
-                convertet.CopyFrom(last);
+                convertet.ResizeFrom(last, Resamplers.Box);
                 destination.Write(((IBlockImage)convertet.GetBuffer()).Raw);
                 convertet.Palette.Span.CopyTo(palette);
             }

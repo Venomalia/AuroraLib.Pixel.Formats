@@ -3,7 +3,6 @@ using AuroraLib.Pixel.Processing.Processor;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
-using System.Linq;
 
 namespace AuroraLib.Pixel.Formats
 {

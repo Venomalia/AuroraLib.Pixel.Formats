@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace AuroraLib.Pixel.Formats.Dolphin.Sega
 {
-public sealed partial class GVR
+    public sealed partial class GVR
     {
         [StructLayout(LayoutKind.Sequential, Pack = 4)]
         private struct IndexHeader

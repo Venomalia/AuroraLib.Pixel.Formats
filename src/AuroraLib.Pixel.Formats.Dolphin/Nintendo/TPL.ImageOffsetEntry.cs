@@ -2,7 +2,7 @@
 
 namespace AuroraLib.Pixel.Formats.Dolphin.Nintendo
 {
-public partial class TPL
+    public partial class TPL
     {
         protected struct ImageOffsetEntry
         {

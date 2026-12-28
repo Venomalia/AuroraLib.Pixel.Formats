@@ -1,6 +1,6 @@
 ﻿namespace AuroraLib.Pixel.Formats.Dolphin.Sega
 {
-public sealed partial class GVR
+    public sealed partial class GVR
     {
         /// <summary>
         /// Specifies the leading chunk magic used to identify and optionally prepend a global index header in GVR files.

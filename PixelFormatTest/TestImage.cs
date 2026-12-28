@@ -74,7 +74,7 @@ namespace PixelFormatTest
 
             if (encoder is IFormatInfoProvider format)
             {
-                Assert.IsTrue(format.IsMatch(buffer,"test" + format.Info.FileExtensions.First()));
+                Assert.IsTrue(format.IsMatch(buffer, "test" + format.Info.FileExtensions.First()));
                 Assert.AreEqual(0, buffer.Position);
             }
 

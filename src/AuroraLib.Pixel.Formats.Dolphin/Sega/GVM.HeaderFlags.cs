@@ -2,7 +2,7 @@
 
 namespace AuroraLib.Pixel.Formats.Dolphin.Sega
 {
-public sealed partial class GVM
+    public sealed partial class GVM
     {
         [Flags]
         public enum HeaderFlags : ushort

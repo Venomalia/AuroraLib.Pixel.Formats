@@ -1,5 +1,4 @@
-﻿using AuroraLib.Core;
-using AuroraLib.Core.Exceptions;
+﻿using AuroraLib.Core.Exceptions;
 using System;
 using System.Buffers.Binary;
 using System.Runtime.InteropServices;
@@ -52,7 +51,7 @@ namespace AuroraLib.Pixel.Formats.Common
 #if NET6_0_OR_GREATER
                 if (!(BitDepth is 1 or 2 or 4 or 8 or 16))
 #else
-                if (!(BitDepth == 1 || BitDepth== 2 || BitDepth== 4 || BitDepth == 8 || BitDepth == 16))
+                if (!(BitDepth == 1 || BitDepth == 2 || BitDepth == 4 || BitDepth == 8 || BitDepth == 16))
 #endif
                     throw new NotSupportedException($"Unsupported BitDepth: {BitDepth}");
 

@@ -1,5 +1,4 @@
-﻿using AuroraLib.Pixel.Formats.Common;
-using AuroraLib.Pixel.PixelFormats;
+﻿using AuroraLib.Pixel.PixelFormats;
 using AuroraPixel.ImageFormats;
 
 namespace PixelFormatTest
