@@ -57,9 +57,9 @@ namespace AuroraLib.Pixel.Formats.Dolphin.Sega
                 source.Align(0x10);
 
                 if (flags.HasFlag(HeaderFlags.HasNames))
-                    image.Metadata!.Text["Title"] = entrys[i].Name;
+                    image.Metadata!.Title = entrys[i].Name;
                 if (flags.HasFlag(HeaderFlags.HasGlobalIndexes))
-                    image.Metadata!.Text["GlobalIndex"] = entrys[i].GlobalIndex.ToString();
+                    image.Metadata!.AssetId = entrys[i].GlobalIndex;
                 images.Add(image);
             }
         }

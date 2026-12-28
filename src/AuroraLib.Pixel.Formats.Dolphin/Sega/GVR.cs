@@ -4,7 +4,9 @@ using AuroraLib.Core.IO;
 using AuroraLib.Pixel.BlockProcessor;
 using AuroraLib.Pixel.Formats.Dolphin.GXFormat;
 using AuroraLib.Pixel.Image;
+using AuroraLib.Pixel.Metadata;
 using System;
+using System.Globalization;
 using System.IO;
 
 namespace AuroraLib.Pixel.Formats.Dolphin.Sega
@@ -82,7 +84,7 @@ namespace AuroraLib.Pixel.Formats.Dolphin.Sega
             IImage image = texInfo.ReadGxTexture(source, palette);
 
             if (type != HeaderType.GVRT)
-                image.Metadata!.Text["GlobalIndex"] = globalIndex.ToString();
+                image.Metadata!.AssetId = globalIndex;
 
             return image;
         }
@@ -106,10 +108,9 @@ namespace AuroraLib.Pixel.Formats.Dolphin.Sega
 
             if (Type != HeaderType.GVRT)
             {
-                uint globalIndex = 0;
-                if (source.Metadata?.Text.TryGetValue("GlobalIndex", out string? raw) == true)
-                    _ = uint.TryParse(raw, out globalIndex);
-
+                uint globalIndex = default;
+                if (source.Metadata != null)
+                    globalIndex = (uint)source.Metadata.AssetId;
                 destination.Write((uint)Type);
                 destination.Write(new IndexHeader(globalIndex));
             }
@@ -118,6 +119,5 @@ namespace AuroraLib.Pixel.Formats.Dolphin.Sega
             destination.Write(header);
             gxInfo.WriteTexture(destination, source);
         }
-
     }
 }

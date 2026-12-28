@@ -6,6 +6,7 @@ using System.Buffers.Binary;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace AuroraLib.Pixel.Formats.Dolphin.Sega
 {
@@ -47,9 +48,10 @@ namespace AuroraLib.Pixel.Formats.Dolphin.Sega
                     Span<byte> nameSpan = buffer.Slice(offset, 0x1C);
                     nameSpan.Clear();
 
-                    if (source.Metadata != null && source.Metadata.Text.TryGetValue("Title", out string title))
+                    string? title = source.Metadata?.Title;
+                    if (!string.IsNullOrWhiteSpace(title))
                     {
-                        int charCount = Math.Min(title.Length, 0x1C - 1);
+                        int charCount = Math.Min(title!.Length, 0x1C - 1);
                         Encoding.ASCII.GetBytes(title.AsSpan(0, charCount), nameSpan);
                     }
                     offset += 0x1C;
@@ -76,10 +78,9 @@ namespace AuroraLib.Pixel.Formats.Dolphin.Sega
 
                 if (properties.HasFlag(HeaderFlags.HasGlobalIndexes))
                 {
-                    uint globalIndex = 0;
-                    if (source.Metadata != null && source.Metadata.Text.TryGetValue("GlobalIndex", out string? giText))
-                        _ = uint.TryParse(giText, out globalIndex);
-
+                    uint globalIndex = default;
+                    if (source.Metadata != null)
+                        globalIndex = (uint)source.Metadata.AssetId;
                     BinaryPrimitives.WriteUInt32BigEndian(buffer.Slice(offset, 4), globalIndex);
                 }
             }
